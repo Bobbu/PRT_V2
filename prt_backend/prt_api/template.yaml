@@ -1,0 +1,112 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: 'PRT API - Business logic layer for printing partners'
+
+Globals:
+  Function:
+    Timeout: 30
+    Runtime: python3.10
+    MemorySize: 256
+    Environment:
+      Variables:
+        LOG_LEVEL: INFO
+        GMC_API_URL: !Ref GmcApiUrl
+        GMC_API_KEY: !Ref GmcApiKey
+
+Parameters:
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues: [dev, staging, prod]
+    Description: Deployment environment
+    
+  CognitoUserPoolId:
+    Type: String
+    Description: Cognito User Pool ID for authentication
+    
+  GmcApiUrl:
+    Type: String
+    Description: GMC API base URL
+    
+  GmcApiKey:
+    Type: String
+    Description: GMC API key for authentication
+    NoEcho: true
+
+Resources:
+  # API Gateway with Cognito User Pool Authorizer
+  PrtApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: !Ref Environment
+      Cors:
+        AllowMethods: "'GET,PUT,POST,DELETE,OPTIONS'"
+        AllowHeaders: "'Content-Type,Authorization'"
+        AllowOrigin: "'*'"
+      Auth:
+        DefaultAuthorizer: CognitoAuth
+        Authorizers:
+          CognitoAuth:
+            UserPoolArn: !Sub 
+              - arn:aws:cognito-idp:${AWS::Region}:${AWS::AccountId}:userpool/${UserPoolId}
+              - UserPoolId: !Ref CognitoUserPoolId
+            AuthType: COGNITO_USER_POOLS
+
+  # Lambda Functions
+  GetJobsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub 'prt-api-get-jobs-${Environment}'
+      CodeUri: .
+      Handler: get_jobs.lambda_handler
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            RestApiId: !Ref PrtApi
+            Path: /jobs
+            Method: GET
+            Auth:
+              Authorizer: CognitoAuth
+
+  ResumeJobsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub 'prt-api-resume-jobs-${Environment}'
+      CodeUri: .
+      Handler: resume_jobs.lambda_handler
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            RestApiId: !Ref PrtApi
+            Path: /jobs
+            Method: PUT
+            Auth:
+              Authorizer: CognitoAuth
+
+  # CloudWatch Log Groups
+  GetJobsLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/prt-api-get-jobs-${Environment}'
+      RetentionInDays: 14
+
+  ResumeJobsLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/prt-api-resume-jobs-${Environment}'
+      RetentionInDays: 14
+
+Outputs:
+  PrtApiUrl:
+    Description: 'PRT API Gateway URL'
+    Value: !Sub 'https://${PrtApi}.execute-api.${AWS::Region}.amazonaws.com/${Environment}'
+    Export:
+      Name: !Sub '${AWS::StackName}-PrtApiUrl'
+      
+  PrtApiId:
+    Description: 'PRT API Gateway ID'
+    Value: !Ref PrtApi
+    Export:
+      Name: !Sub '${AWS::StackName}-PrtApiId'

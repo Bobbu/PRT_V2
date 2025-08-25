@@ -1,0 +1,15 @@
+# GMC API Lambda dependencies
+# Python 3.10 runtime
+
+# Core dependencies (most are included in Lambda runtime)
+# boto3>=1.26.0  # Already included in Lambda runtime
+# botocore>=1.29.0  # Already included in Lambda runtime
+
+# Additional dependencies for SOAP integration (when implemented)
+# zeep>=4.2.1  # For SOAP client
+# lxml>=4.9.0  # XML processing
+# requests>=2.28.0  # HTTP client
+
+# Development and testing
+pytest>=7.0.0
+moto>=4.0.0  # AWS mocking for tests

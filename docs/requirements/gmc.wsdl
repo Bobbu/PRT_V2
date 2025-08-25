@@ -1,0 +1,706 @@
+<?xml version='1.0' encoding='UTF-8'?><wsdl:definitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:tns="http://www.gmc.net/PrintNetPA" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:ns1="http://schemas.xmlsoap.org/soap/http" name="OperationServerService" targetNamespace="http://www.gmc.net/PrintNetPA">
+  <wsdl:types>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:tns="http://www.gmc.net/PrintNetPA" attributeFormDefault="unqualified" elementFormDefault="unqualified" targetNamespace="http://www.gmc.net/PrintNetPA" version="1.0">
+  <xs:import namespace="http://www.w3.org/2005/05/xmlmime"/>
+  <xs:element name="cancelJob" type="tns:cancelJob"/>
+  <xs:element name="cancelJobResponse" type="tns:cancelJobResponse"/>
+  <xs:element name="disable" type="tns:disable"/>
+  <xs:element name="disableResponse" type="tns:disableResponse"/>
+  <xs:element name="enable" type="tns:enable"/>
+  <xs:element name="enableResponse" type="tns:enableResponse"/>
+  <xs:element name="getAttributeNames" type="tns:getAttributeNames"/>
+  <xs:element name="getAttributeNamesResponse" type="tns:getAttributeNamesResponse"/>
+  <xs:element name="getAttributes" type="tns:getAttributes"/>
+  <xs:element name="getAttributesResponse" type="tns:getAttributesResponse"/>
+  <xs:element name="getDocument_MTOM" type="tns:getDocument_MTOM"/>
+  <xs:element name="getDocument_MTOMResponse" type="tns:getDocument_MTOMResponse"/>
+  <xs:element name="getDocument_String" type="tns:getDocument_String"/>
+  <xs:element name="getDocument_StringResponse" type="tns:getDocument_StringResponse"/>
+  <xs:element name="getIdentifiers" type="tns:getIdentifiers"/>
+  <xs:element name="getIdentifiersResponse" type="tns:getIdentifiersResponse"/>
+  <xs:element name="getJobDocumentIDs" type="tns:getJobDocumentIDs"/>
+  <xs:element name="getJobDocumentIDsResponse" type="tns:getJobDocumentIDsResponse"/>
+  <xs:element name="setAttributes" type="tns:setAttributes"/>
+  <xs:element name="setAttributesResponse" type="tns:setAttributesResponse"/>
+  <xs:element name="submitJob_MTOM" type="tns:submitJob_MTOM"/>
+  <xs:element name="submitJob_MTOMResponse" type="tns:submitJob_MTOMResponse"/>
+  <xs:element name="submitJob_String" type="tns:submitJob_String"/>
+  <xs:element name="submitJob_StringResponse" type="tns:submitJob_StringResponse"/>
+  <xs:complexType name="submitJob_String">
+    <xs:sequence>
+      <xs:element name="queueName" type="xs:string"/>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="attributes" nillable="true" type="tns:attribute"/>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="documents_StringBase64" type="tns:documentStringBase64"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="attribute">
+    <xs:sequence>
+      <xs:element name="type" type="xs:string"/>
+      <xs:element maxOccurs="unbounded" name="value" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="documentStringBase64">
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="attributes" type="tns:attribute"/>
+      <xs:element name="document_StringBase64" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="submitJob_StringResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="jobID" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="setAttributes">
+    <xs:sequence>
+      <xs:element name="classname" type="xs:string"/>
+      <xs:element name="identifier" type="xs:string"/>
+      <xs:element maxOccurs="unbounded" name="attributes" type="tns:attribute"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="setAttributesResponse">
+    <xs:sequence/>
+  </xs:complexType>
+  <xs:complexType name="getJobDocumentIDs">
+    <xs:sequence>
+      <xs:element name="jobID" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getJobDocumentIDsResponse">
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="ids" nillable="true" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getDocument_String">
+    <xs:sequence>
+      <xs:element name="documentID" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getDocument_StringResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="document_String" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getAttributes">
+    <xs:sequence>
+      <xs:element name="classname" type="xs:string"/>
+      <xs:element name="identifier" type="xs:string"/>
+      <xs:element maxOccurs="unbounded" name="attrTypes" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getAttributesResponse">
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="attribute" nillable="true" type="tns:attribute"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="cancelJob">
+    <xs:sequence>
+      <xs:element name="jobID" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="cancelJobResponse">
+    <xs:sequence/>
+  </xs:complexType>
+  <xs:complexType name="getDocument_MTOM">
+    <xs:sequence>
+      <xs:element name="documentID" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getDocument_MTOMResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="document_MTOM" type="xs:base64Binary" xmime:expectedContentTypes="application/octet-stream"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="submitJob_MTOM">
+    <xs:sequence>
+      <xs:element name="queueName" type="xs:string"/>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="attributes" nillable="true" type="tns:attribute"/>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="documents_MTOM" type="tns:documentMTOM"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="documentMTOM">
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="attributes" type="tns:attribute"/>
+      <xs:element name="document_MTOM" type="xs:base64Binary" xmime:expectedContentTypes="application/octet-stream"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="submitJob_MTOMResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="jobID" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getAttributeNames">
+    <xs:sequence>
+      <xs:element name="classname" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getAttributeNamesResponse">
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="attributeName" nillable="true" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="disable">
+    <xs:sequence>
+      <xs:element name="classname" type="xs:string"/>
+      <xs:element name="identifier" type="xs:string"/>
+      <xs:element minOccurs="0" name="message" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="disableResponse">
+    <xs:sequence/>
+  </xs:complexType>
+  <xs:complexType name="enable">
+    <xs:sequence>
+      <xs:element name="classname" type="xs:string"/>
+      <xs:element name="identifier" type="xs:string"/>
+      <xs:element minOccurs="0" name="message" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="enableResponse">
+    <xs:sequence/>
+  </xs:complexType>
+  <xs:complexType name="getIdentifiers">
+    <xs:sequence>
+      <xs:element name="classname" type="xs:string"/>
+      <xs:element minOccurs="0" name="expression" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getIdentifiersResponse">
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="identifier" nillable="true" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="InappropriateStateException" type="tns:InappropriateStateException"/>
+  <xs:complexType name="InappropriateStateException">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="message" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="AccessDeniedException" type="tns:AccessDeniedException"/>
+  <xs:complexType name="AccessDeniedException">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="message" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="NoSuchObjectException" type="tns:NoSuchObjectException"/>
+  <xs:complexType name="NoSuchObjectException">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="unresolvableKey" type="xs:anyType"/>
+      <xs:element minOccurs="0" name="message" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="IOException" type="tns:IOException"/>
+  <xs:complexType name="IOException">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="message" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="AttributeException" type="tns:AttributeException"/>
+  <xs:complexType name="AttributeException">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="message" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ParserException" type="tns:ParserException"/>
+  <xs:complexType name="ParserException">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="index" type="xs:int"/>
+      <xs:element minOccurs="0" name="expression" type="xs:string"/>
+      <xs:element minOccurs="0" name="expressionMessage" type="xs:string"/>
+      <xs:element minOccurs="0" name="message" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+</xs:schema>
+  </wsdl:types>
+  <wsdl:message name="InappropriateStateException">
+    <wsdl:part element="tns:InappropriateStateException" name="InappropriateStateException">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="submitJob_String">
+    <wsdl:part element="tns:submitJob_String" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="IOException">
+    <wsdl:part element="tns:IOException" name="IOException">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getDocument_MTOMResponse">
+    <wsdl:part element="tns:getDocument_MTOMResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getJobDocumentIDs">
+    <wsdl:part element="tns:getJobDocumentIDs" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getDocument_StringResponse">
+    <wsdl:part element="tns:getDocument_StringResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="ParserException">
+    <wsdl:part element="tns:ParserException" name="ParserException">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getAttributes">
+    <wsdl:part element="tns:getAttributes" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getIdentifiersResponse">
+    <wsdl:part element="tns:getIdentifiersResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="submitJob_StringResponse">
+    <wsdl:part element="tns:submitJob_StringResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="NoSuchObjectException">
+    <wsdl:part element="tns:NoSuchObjectException" name="NoSuchObjectException">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="disableResponse">
+    <wsdl:part element="tns:disableResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getDocument_MTOM">
+    <wsdl:part element="tns:getDocument_MTOM" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="submitJob_MTOM">
+    <wsdl:part element="tns:submitJob_MTOM" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="setAttributesResponse">
+    <wsdl:part element="tns:setAttributesResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getAttributeNames">
+    <wsdl:part element="tns:getAttributeNames" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getAttributeNamesResponse">
+    <wsdl:part element="tns:getAttributeNamesResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="disable">
+    <wsdl:part element="tns:disable" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getAttributesResponse">
+    <wsdl:part element="tns:getAttributesResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="setAttributes">
+    <wsdl:part element="tns:setAttributes" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="AttributeException">
+    <wsdl:part element="tns:AttributeException" name="AttributeException">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getDocument_String">
+    <wsdl:part element="tns:getDocument_String" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="AccessDeniedException">
+    <wsdl:part element="tns:AccessDeniedException" name="AccessDeniedException">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getJobDocumentIDsResponse">
+    <wsdl:part element="tns:getJobDocumentIDsResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="cancelJob">
+    <wsdl:part element="tns:cancelJob" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="submitJob_MTOMResponse">
+    <wsdl:part element="tns:submitJob_MTOMResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="cancelJobResponse">
+    <wsdl:part element="tns:cancelJobResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="enableResponse">
+    <wsdl:part element="tns:enableResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="enable">
+    <wsdl:part element="tns:enable" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getIdentifiers">
+    <wsdl:part element="tns:getIdentifiers" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:portType name="PrintNetPA">
+    <wsdl:operation name="submitJob_String">
+      <wsdl:input message="tns:submitJob_String" name="submitJob_String">
+    </wsdl:input>
+      <wsdl:output message="tns:submitJob_StringResponse" name="submitJob_StringResponse">
+    </wsdl:output>
+      <wsdl:fault message="tns:AccessDeniedException" name="AccessDeniedException">
+    </wsdl:fault>
+      <wsdl:fault message="tns:InappropriateStateException" name="InappropriateStateException">
+    </wsdl:fault>
+      <wsdl:fault message="tns:NoSuchObjectException" name="NoSuchObjectException">
+    </wsdl:fault>
+      <wsdl:fault message="tns:IOException" name="IOException">
+    </wsdl:fault>
+      <wsdl:fault message="tns:AttributeException" name="AttributeException">
+    </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="setAttributes">
+      <wsdl:input message="tns:setAttributes" name="setAttributes">
+    </wsdl:input>
+      <wsdl:output message="tns:setAttributesResponse" name="setAttributesResponse">
+    </wsdl:output>
+      <wsdl:fault message="tns:AccessDeniedException" name="AccessDeniedException">
+    </wsdl:fault>
+      <wsdl:fault message="tns:InappropriateStateException" name="InappropriateStateException">
+    </wsdl:fault>
+      <wsdl:fault message="tns:NoSuchObjectException" name="NoSuchObjectException">
+    </wsdl:fault>
+      <wsdl:fault message="tns:AttributeException" name="AttributeException">
+    </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="getJobDocumentIDs">
+      <wsdl:input message="tns:getJobDocumentIDs" name="getJobDocumentIDs">
+    </wsdl:input>
+      <wsdl:output message="tns:getJobDocumentIDsResponse" name="getJobDocumentIDsResponse">
+    </wsdl:output>
+      <wsdl:fault message="tns:AttributeException" name="AttributeException">
+    </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="getDocument_String">
+      <wsdl:input message="tns:getDocument_String" name="getDocument_String">
+    </wsdl:input>
+      <wsdl:output message="tns:getDocument_StringResponse" name="getDocument_StringResponse">
+    </wsdl:output>
+      <wsdl:fault message="tns:AccessDeniedException" name="AccessDeniedException">
+    </wsdl:fault>
+      <wsdl:fault message="tns:NoSuchObjectException" name="NoSuchObjectException">
+    </wsdl:fault>
+      <wsdl:fault message="tns:IOException" name="IOException">
+    </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="getAttributes">
+      <wsdl:input message="tns:getAttributes" name="getAttributes">
+    </wsdl:input>
+      <wsdl:output message="tns:getAttributesResponse" name="getAttributesResponse">
+    </wsdl:output>
+      <wsdl:fault message="tns:AccessDeniedException" name="AccessDeniedException">
+    </wsdl:fault>
+      <wsdl:fault message="tns:NoSuchObjectException" name="NoSuchObjectException">
+    </wsdl:fault>
+      <wsdl:fault message="tns:AttributeException" name="AttributeException">
+    </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="cancelJob">
+      <wsdl:input message="tns:cancelJob" name="cancelJob">
+    </wsdl:input>
+      <wsdl:output message="tns:cancelJobResponse" name="cancelJobResponse">
+    </wsdl:output>
+      <wsdl:fault message="tns:AccessDeniedException" name="AccessDeniedException">
+    </wsdl:fault>
+      <wsdl:fault message="tns:InappropriateStateException" name="InappropriateStateException">
+    </wsdl:fault>
+      <wsdl:fault message="tns:NoSuchObjectException" name="NoSuchObjectException">
+    </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="getDocument_MTOM">
+      <wsdl:input message="tns:getDocument_MTOM" name="getDocument_MTOM">
+    </wsdl:input>
+      <wsdl:output message="tns:getDocument_MTOMResponse" name="getDocument_MTOMResponse">
+    </wsdl:output>
+      <wsdl:fault message="tns:AccessDeniedException" name="AccessDeniedException">
+    </wsdl:fault>
+      <wsdl:fault message="tns:NoSuchObjectException" name="NoSuchObjectException">
+    </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="submitJob_MTOM">
+      <wsdl:input message="tns:submitJob_MTOM" name="submitJob_MTOM">
+    </wsdl:input>
+      <wsdl:output message="tns:submitJob_MTOMResponse" name="submitJob_MTOMResponse">
+    </wsdl:output>
+      <wsdl:fault message="tns:AccessDeniedException" name="AccessDeniedException">
+    </wsdl:fault>
+      <wsdl:fault message="tns:InappropriateStateException" name="InappropriateStateException">
+    </wsdl:fault>
+      <wsdl:fault message="tns:NoSuchObjectException" name="NoSuchObjectException">
+    </wsdl:fault>
+      <wsdl:fault message="tns:IOException" name="IOException">
+    </wsdl:fault>
+      <wsdl:fault message="tns:AttributeException" name="AttributeException">
+    </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="getAttributeNames">
+      <wsdl:input message="tns:getAttributeNames" name="getAttributeNames">
+    </wsdl:input>
+      <wsdl:output message="tns:getAttributeNamesResponse" name="getAttributeNamesResponse">
+    </wsdl:output>
+      <wsdl:fault message="tns:AttributeException" name="AttributeException">
+    </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="disable">
+      <wsdl:input message="tns:disable" name="disable">
+    </wsdl:input>
+      <wsdl:output message="tns:disableResponse" name="disableResponse">
+    </wsdl:output>
+      <wsdl:fault message="tns:AccessDeniedException" name="AccessDeniedException">
+    </wsdl:fault>
+      <wsdl:fault message="tns:InappropriateStateException" name="InappropriateStateException">
+    </wsdl:fault>
+      <wsdl:fault message="tns:NoSuchObjectException" name="NoSuchObjectException">
+    </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="enable">
+<wsdl:documentation>Enables the specified object (e.g. input, queue, server).</wsdl:documentation>
+      <wsdl:input message="tns:enable" name="enable">
+    </wsdl:input>
+      <wsdl:output message="tns:enableResponse" name="enableResponse">
+    </wsdl:output>
+      <wsdl:fault message="tns:AccessDeniedException" name="AccessDeniedException">
+    </wsdl:fault>
+      <wsdl:fault message="tns:InappropriateStateException" name="InappropriateStateException">
+    </wsdl:fault>
+      <wsdl:fault message="tns:NoSuchObjectException" name="NoSuchObjectException">
+    </wsdl:fault>
+      <wsdl:fault message="tns:AttributeException" name="AttributeException">
+    </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="getIdentifiers">
+<wsdl:documentation>Returns array of object identifiers according to provided filter expression.Expression can use only &amp;&amp; operator between arguments or only || operator between arguments, each of argument can use one of operators: == , @= , > , &lt; , >=, &lt;=</wsdl:documentation>
+      <wsdl:input message="tns:getIdentifiers" name="getIdentifiers">
+    </wsdl:input>
+      <wsdl:output message="tns:getIdentifiersResponse" name="getIdentifiersResponse">
+    </wsdl:output>
+      <wsdl:fault message="tns:ParserException" name="ParserException">
+    </wsdl:fault>
+      <wsdl:fault message="tns:AttributeException" name="AttributeException">
+    </wsdl:fault>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="OperationServerServiceSoapBinding" type="tns:PrintNetPA">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="submitJob_String">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="submitJob_String">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="submitJob_StringResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="AccessDeniedException">
+        <soap:fault name="AccessDeniedException" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="InappropriateStateException">
+        <soap:fault name="InappropriateStateException" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="NoSuchObjectException">
+        <soap:fault name="NoSuchObjectException" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="IOException">
+        <soap:fault name="IOException" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="AttributeException">
+        <soap:fault name="AttributeException" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="setAttributes">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="setAttributes">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="setAttributesResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="AccessDeniedException">
+        <soap:fault name="AccessDeniedException" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="InappropriateStateException">
+        <soap:fault name="InappropriateStateException" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="NoSuchObjectException">
+        <soap:fault name="NoSuchObjectException" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="AttributeException">
+        <soap:fault name="AttributeException" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="getJobDocumentIDs">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="getJobDocumentIDs">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="getJobDocumentIDsResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="AttributeException">
+        <soap:fault name="AttributeException" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="getDocument_String">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="getDocument_String">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="getDocument_StringResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="AccessDeniedException">
+        <soap:fault name="AccessDeniedException" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="NoSuchObjectException">
+        <soap:fault name="NoSuchObjectException" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="IOException">
+        <soap:fault name="IOException" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="getAttributes">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="getAttributes">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="getAttributesResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="AccessDeniedException">
+        <soap:fault name="AccessDeniedException" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="NoSuchObjectException">
+        <soap:fault name="NoSuchObjectException" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="AttributeException">
+        <soap:fault name="AttributeException" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="cancelJob">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="cancelJob">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="cancelJobResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="AccessDeniedException">
+        <soap:fault name="AccessDeniedException" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="InappropriateStateException">
+        <soap:fault name="InappropriateStateException" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="NoSuchObjectException">
+        <soap:fault name="NoSuchObjectException" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="getDocument_MTOM">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="getDocument_MTOM">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="getDocument_MTOMResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="AccessDeniedException">
+        <soap:fault name="AccessDeniedException" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="NoSuchObjectException">
+        <soap:fault name="NoSuchObjectException" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="submitJob_MTOM">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="submitJob_MTOM">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="submitJob_MTOMResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="AccessDeniedException">
+        <soap:fault name="AccessDeniedException" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="InappropriateStateException">
+        <soap:fault name="InappropriateStateException" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="NoSuchObjectException">
+        <soap:fault name="NoSuchObjectException" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="IOException">
+        <soap:fault name="IOException" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="AttributeException">
+        <soap:fault name="AttributeException" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="getAttributeNames">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="getAttributeNames">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="getAttributeNamesResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="AttributeException">
+        <soap:fault name="AttributeException" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="disable">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="disable">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="disableResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="AccessDeniedException">
+        <soap:fault name="AccessDeniedException" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="InappropriateStateException">
+        <soap:fault name="InappropriateStateException" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="NoSuchObjectException">
+        <soap:fault name="NoSuchObjectException" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="enable">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="enable">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="enableResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="AccessDeniedException">
+        <soap:fault name="AccessDeniedException" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="InappropriateStateException">
+        <soap:fault name="InappropriateStateException" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="NoSuchObjectException">
+        <soap:fault name="NoSuchObjectException" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="AttributeException">
+        <soap:fault name="AttributeException" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="getIdentifiers">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="getIdentifiers">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="getIdentifiersResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="ParserException">
+        <soap:fault name="ParserException" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="AttributeException">
+        <soap:fault name="AttributeException" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="OperationServerService">
+    <wsdl:port binding="tns:OperationServerServiceSoapBinding" name="PrintNetPAPort">
+      <soap:address location="http://localhost:8090/PrintNetPA"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>
