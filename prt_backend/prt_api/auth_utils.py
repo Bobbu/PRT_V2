@@ -27,8 +27,8 @@ def extract_partner_company(groups: List[str]) -> Optional[str]:
     if not groups:
         raise ValueError("User has no group memberships")
     
-    # C2M Admins can see all partners
-    if 'C2M_Admins' in groups:
+    # C2M Admins and Customer Service can see all partners
+    if 'C2M_Admins' in groups or 'C2M_Customer_Service' in groups:
         return None
     
     # Extract partner prefix from group names
@@ -81,7 +81,8 @@ def get_user_info(event):
         'email': claims.get('email'),
         'groups': groups,
         'partner_company': partner_company,
-        'is_admin': 'C2M_Admins' in groups
+        'is_admin': 'C2M_Admins' in groups,
+        'can_cancel_delete': 'C2M_Admins' in groups or 'C2M_Customer_Service' in groups
     }
     
     logger.info(f"User: {user_info['username']}, Partner: {partner_company}, Groups: {groups}")

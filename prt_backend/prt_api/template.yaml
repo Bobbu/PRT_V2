@@ -85,6 +85,38 @@ Resources:
             Auth:
               Authorizer: CognitoAuth
 
+  CancelJobFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub 'prt-api-cancel-job-${Environment}'
+      CodeUri: .
+      Handler: cancel_job.lambda_handler
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            RestApiId: !Ref PrtApi
+            Path: /jobs/{jobId}/cancel
+            Method: POST
+            Auth:
+              Authorizer: CognitoAuth
+
+  DeleteJobFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub 'prt-api-delete-job-${Environment}'
+      CodeUri: .
+      Handler: delete_job.lambda_handler
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            RestApiId: !Ref PrtApi
+            Path: /jobs/{jobId}
+            Method: DELETE
+            Auth:
+              Authorizer: CognitoAuth
+
   # CloudWatch Log Groups
   GetJobsLogGroup:
     Type: AWS::Logs::LogGroup
@@ -96,6 +128,18 @@ Resources:
     Type: AWS::Logs::LogGroup
     Properties:
       LogGroupName: !Sub '/aws/lambda/prt-api-resume-jobs-${Environment}'
+      RetentionInDays: 14
+
+  CancelJobLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/prt-api-cancel-job-${Environment}'
+      RetentionInDays: 14
+
+  DeleteJobLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/prt-api-delete-job-${Environment}'
       RetentionInDays: 14
 
 Outputs:

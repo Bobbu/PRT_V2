@@ -5,8 +5,11 @@ import { Job, JobsResponse } from '@/types/job'
 import { api, ApiError } from '@/lib/api'
 import { JobsTable } from '@/components/JobsTable'
 import { JobFilters, FilterState } from '@/components/JobFilters'
+import { OldSchoolJobsTable } from '@/components/OldSchoolJobsTable'
+import { ViewModeToggle } from '@/components/ViewModeToggle'
 import { Button } from '@/components/ui/button'
-import { Download, AlertCircle, User } from 'lucide-react'
+import { Download, AlertCircle, User, Settings } from 'lucide-react'
+import Link from 'next/link'
 
 // Mock data for development (remove when API is connected)
 const mockJobs: Job[] = [
@@ -62,10 +65,18 @@ export default function Home() {
   const [selectedJobs, setSelectedJobs] = useState<string[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [viewMode, setViewMode] = useState<'modern' | 'classic'>(() => {
+    // Persist view mode preference in localStorage
+    if (typeof window !== 'undefined') {
+      return (localStorage.getItem('prt-view-mode') as 'modern' | 'classic') || 'modern'
+    }
+    return 'modern'
+  })
   const [userContext, setUserContext] = useState({
     username: 'demo.user',
     partner_company: 'prints_r_us',
-    is_admin: false
+    is_admin: false,
+    can_cancel_delete: true  // Set to true for testing admin/customer service users
   })
   
   const [filters, setFilters] = useState<FilterState>({
@@ -188,6 +199,74 @@ export default function Home() {
     }
   }
 
+  const handleCancelJob = async (jobId: string) => {
+    if (!userContext.can_cancel_delete) {
+      setError('You do not have permission to cancel jobs.')
+      return
+    }
+
+    if (!confirm('Are you sure you want to cancel this job?')) {
+      return
+    }
+
+    setIsLoading(true)
+    try {
+      if (process.env.NODE_ENV === 'development') {
+        // Mock the cancel operation
+        await new Promise(resolve => setTimeout(resolve, 500))
+        
+        // Update job status to CANCELLED (would need to add this status to the Job type)
+        setJobs(prev => prev.filter(job => job.id !== jobId)) // For now, just remove it
+      } else {
+        await api.cancelJob(jobId)
+        await loadJobs() // Refresh jobs after cancel
+      }
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.message)
+      } else {
+        setError('Failed to cancel job. Please try again.')
+      }
+      console.error('Error cancelling job:', err)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleDeleteJob = async (jobId: string) => {
+    if (!userContext.can_cancel_delete) {
+      setError('You do not have permission to delete jobs.')
+      return
+    }
+
+    if (!confirm('Are you sure you want to permanently delete this job? This action cannot be undone.')) {
+      return
+    }
+
+    setIsLoading(true)
+    try {
+      if (process.env.NODE_ENV === 'development') {
+        // Mock the delete operation
+        await new Promise(resolve => setTimeout(resolve, 500))
+        
+        // Remove job from list
+        setJobs(prev => prev.filter(job => job.id !== jobId))
+      } else {
+        await api.deleteJob(jobId)
+        await loadJobs() // Refresh jobs after delete
+      }
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.message)
+      } else {
+        setError('Failed to delete job. Please try again.')
+      }
+      console.error('Error deleting job:', err)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
   const handleExport = () => {
     // Simple CSV export
     const headers = ['Job ID', 'Job Name', 'Customer', 'Status', 'Mail Class', 'Quantity', 'Drop Date', 'Mailing Date', 'Cost']
@@ -217,11 +296,46 @@ export default function Home() {
     document.body.removeChild(a)
   }
 
+  const handleViewModeChange = (mode: 'modern' | 'classic') => {
+    setViewMode(mode)
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('prt-view-mode', mode)
+    }
+  }
+
   // Load jobs on component mount and when filters change
   useEffect(() => {
     loadJobs()
   }, [filters])
 
+  // Render Old School View if selected
+  if (viewMode === 'classic') {
+    return (
+      <div>
+        <div className="bg-white p-4 border-b flex justify-end">
+          <ViewModeToggle 
+            viewMode={viewMode} 
+            onViewModeChange={handleViewModeChange} 
+          />
+        </div>
+        <OldSchoolJobsTable
+          jobs={jobs.map(job => ({
+            ...job,
+            scheduledDate: job.drop_date
+          }))}
+          selectedJobs={new Set(selectedJobs)}
+          onSelectionChange={handleJobSelect}
+          onSelectAll={handleSelectAll}
+          onResumeSelected={handleResumeSelected}
+          isLoading={isLoading}
+          partnerCompany={userContext.partner_company}
+          username={userContext.username}
+        />
+      </div>
+    )
+  }
+
+  // Modern View
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
@@ -235,6 +349,16 @@ export default function Home() {
               </div>
             </div>
             <div className="flex items-center gap-4">
+              <Link href="/users">
+                <Button variant="outline" size="sm">
+                  <Settings className="h-4 w-4 mr-2" />
+                  User Management
+                </Button>
+              </Link>
+              <ViewModeToggle 
+                viewMode={viewMode} 
+                onViewModeChange={handleViewModeChange} 
+              />
               <div className="flex items-center text-sm text-gray-600">
                 <User className="h-4 w-4 mr-2" />
                 {userContext.username}
@@ -299,6 +423,9 @@ export default function Home() {
             onJobSelect={handleJobSelect}
             onSelectAll={handleSelectAll}
             onResumeSelected={handleResumeSelected}
+            onCancelJob={handleCancelJob}
+            onDeleteJob={handleDeleteJob}
+            userCanCancelDelete={userContext.can_cancel_delete}
             isLoading={isLoading}
           />
         </div>

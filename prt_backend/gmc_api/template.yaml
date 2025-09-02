@@ -99,6 +99,38 @@ Resources:
             Auth:
               ApiKeyRequired: true
 
+  CancelJobFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub 'gmc-api-cancel-job-${Environment}'
+      CodeUri: .
+      Handler: cancel_job.lambda_handler
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            RestApiId: !Ref GmcApi
+            Path: /jobs/{jobId}/cancel
+            Method: POST
+            Auth:
+              ApiKeyRequired: true
+
+  DeleteJobFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub 'gmc-api-delete-job-${Environment}'
+      CodeUri: .
+      Handler: delete_job.lambda_handler
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            RestApiId: !Ref GmcApi
+            Path: /jobs/{jobId}
+            Method: DELETE
+            Auth:
+              ApiKeyRequired: true
+
 Outputs:
   GmcApiUrl:
     Description: 'GMC API Gateway URL'

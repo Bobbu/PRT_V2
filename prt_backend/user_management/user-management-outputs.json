@@ -1,0 +1,32 @@
+[
+    {
+        "OutputKey": "UserPoolClientId",
+        "OutputValue": "3l05v1too8dp79fmmicuefg4au",
+        "Description": "ID of the Cognito User Pool Client",
+        "ExportName": "PRT-dev-UserPoolClientId"
+    },
+    {
+        "OutputKey": "UserManagementApiUrl",
+        "OutputValue": "https://hruupk3q5c.execute-api.us-east-1.amazonaws.com/dev",
+        "Description": "URL of the User Management API",
+        "ExportName": "PRT-dev-UserManagementApiUrl"
+    },
+    {
+        "OutputKey": "UserPoolId",
+        "OutputValue": "us-east-1_syhuL7QVq",
+        "Description": "ID of the Cognito User Pool",
+        "ExportName": "PRT-dev-UserPoolId"
+    },
+    {
+        "OutputKey": "AdminGroupName",
+        "OutputValue": "C2M_Admins",
+        "Description": "Name of the admin group",
+        "ExportName": "PRT-dev-AdminGroupName"
+    },
+    {
+        "OutputKey": "UserPoolArn",
+        "OutputValue": "arn:aws:cognito-idp:us-east-1:862066558306:userpool/us-east-1_syhuL7QVq",
+        "Description": "ARN of the Cognito User Pool",
+        "ExportName": "PRT-dev-UserPoolArn"
+    }
+]

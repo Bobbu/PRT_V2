@@ -26,6 +26,7 @@ export interface JobsResponse {
     partner_company: string
     is_admin: boolean
     username: string
+    can_cancel_delete: boolean
   }
 }
 
@@ -49,5 +50,24 @@ export interface ResumeJobsResponse {
     partner_company: string
     is_admin: boolean
     username: string
+    can_cancel_delete: boolean
   }
+}
+
+export interface CancelJobResponse {
+  job_id: string
+  status: string
+  message: string
+  timestamp: string
+  cancelled_by: string
+  cancelled_by_role: string
+}
+
+export interface DeleteJobResponse {
+  job_id: string
+  status: string
+  message: string
+  timestamp: string
+  deleted_by: string
+  deleted_by_role: string
 }

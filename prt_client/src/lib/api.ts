@@ -1,4 +1,4 @@
-import { Job, JobsResponse, ResumeJobsRequest, ResumeJobsResponse } from '@/types/job'
+import { Job, JobsResponse, ResumeJobsRequest, ResumeJobsResponse, CancelJobResponse, DeleteJobResponse } from '@/types/job'
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_PRT_API_URL || 'https://api.example.com/dev'
 
@@ -80,6 +80,19 @@ export const api = {
     return makeRequest<ResumeJobsResponse>('/jobs', {
       method: 'PUT',
       body: JSON.stringify(request)
+    })
+  },
+
+  async cancelJob(jobId: string, reason?: string): Promise<CancelJobResponse> {
+    return makeRequest<CancelJobResponse>(`/jobs/${encodeURIComponent(jobId)}/cancel`, {
+      method: 'POST',
+      body: JSON.stringify({ reason })
+    })
+  },
+
+  async deleteJob(jobId: string): Promise<DeleteJobResponse> {
+    return makeRequest<DeleteJobResponse>(`/jobs/${encodeURIComponent(jobId)}`, {
+      method: 'DELETE'
     })
   }
 }

@@ -6,7 +6,7 @@ import { JobStatusBadge } from './JobStatusBadge'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
 import { formatDate, formatCurrency } from '@/lib/utils'
-import { Play, RefreshCw, Package, Calendar, Mail, FileText } from 'lucide-react'
+import { Play, RefreshCw, Package, Calendar, Mail, FileText, XCircle, Trash2 } from 'lucide-react'
 
 interface JobsTableProps {
   jobs: Job[]
@@ -14,6 +14,9 @@ interface JobsTableProps {
   onJobSelect: (jobId: string, selected: boolean) => void
   onSelectAll: (selected: boolean) => void
   onResumeSelected: () => void
+  onCancelJob: (jobId: string) => void
+  onDeleteJob: (jobId: string) => void
+  userCanCancelDelete: boolean
   isLoading?: boolean
 }
 
@@ -23,6 +26,9 @@ export function JobsTable({
   onJobSelect,
   onSelectAll,
   onResumeSelected,
+  onCancelJob,
+  onDeleteJob,
+  userCanCancelDelete,
   isLoading = false
 }: JobsTableProps) {
   const allSelected = jobs.length > 0 && selectedJobs.length === jobs.length
@@ -79,6 +85,9 @@ export function JobsTable({
               <th className="text-left p-4 font-medium text-gray-900">Mailing Info</th>
               <th className="text-left p-4 font-medium text-gray-900">Specifications</th>
               <th className="text-left p-4 font-medium text-gray-900">Cost</th>
+              {userCanCancelDelete && (
+                <th className="text-left p-4 font-medium text-gray-900 w-32">Actions</th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -148,6 +157,32 @@ export function JobsTable({
                     {formatCurrency(job.estimated_cost)}
                   </div>
                 </td>
+
+                {/* Actions */}
+                {userCanCancelDelete && (
+                  <td className="p-4">
+                    <div className="flex items-center gap-2">
+                      <Button
+                        onClick={() => onCancelJob(job.id)}
+                        variant="outline"
+                        size="sm"
+                        className="text-orange-600 hover:text-orange-700 border-orange-200 hover:border-orange-300"
+                      >
+                        <XCircle className="h-4 w-4 mr-1" />
+                        Cancel
+                      </Button>
+                      <Button
+                        onClick={() => onDeleteJob(job.id)}
+                        variant="outline"
+                        size="sm"
+                        className="text-red-600 hover:text-red-700 border-red-200 hover:border-red-300"
+                      >
+                        <Trash2 className="h-4 w-4 mr-1" />
+                        Delete
+                      </Button>
+                    </div>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>

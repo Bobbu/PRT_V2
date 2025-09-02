@@ -1,0 +1,330 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  User Management Subsystem - Reusable multi-tenant authentication and authorization
+  
+Parameters:
+  SystemName:
+    Type: String
+    Default: PRT
+    Description: System name for resource naming
+    
+  AdminGroupName:
+    Type: String
+    Default: C2M_Admins
+    Description: Name of the system administrators group
+    
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues:
+      - dev
+      - staging
+      - prod
+    Description: Deployment environment
+    
+  InitialPartners:
+    Type: CommaDelimitedList
+    Default: "prints_r_us,fastprint_solutions,quality_mail_co"
+    Description: Initial partner company names (comma-separated)
+
+Globals:
+  Function:
+    Runtime: python3.10
+    Timeout: 30
+    Environment:
+      Variables:
+        USER_POOL_ID: !Ref UserPool
+        USER_POOL_CLIENT_ID: !Ref UserPoolClient
+        ADMIN_GROUP_NAME: !Ref AdminGroupName
+
+Resources:
+  # Cognito User Pool
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub "${SystemName}-${Environment}-users"
+      Schema:
+        - Name: email
+          AttributeDataType: String
+          Required: true
+          Mutable: true
+        - Name: partner_company
+          AttributeDataType: String
+          Mutable: true
+        - Name: role
+          AttributeDataType: String
+          Mutable: true
+      AutoVerifiedAttributes:
+        - email
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireUppercase: true
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireSymbols: true
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: true  # Only admins/owners can create users
+        InviteMessageTemplate:
+          EmailSubject: !Sub "Welcome to ${SystemName}"
+          EmailMessage: |
+            <p>Hello {username},</p>
+            <p>You have been invited to access the ${SystemName} system.</p>
+            <p>Your temporary password is: <strong>{####}</strong></p>
+            <p>Please login at: {login_url}</p>
+      EmailConfiguration:
+        EmailSendingAccount: COGNITO_DEFAULT
+      UserPoolAddOns:
+        AdvancedSecurityMode: ENFORCED
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - Name: verified_email
+            Priority: 1
+
+  # User Pool Client
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: !Sub "${SystemName}-${Environment}-client"
+      UserPoolId: !Ref UserPool
+      GenerateSecret: false
+      RefreshTokenValidity: 30
+      AccessTokenValidity: 1
+      IdTokenValidity: 1
+      TokenValidityUnits:
+        RefreshToken: days
+        AccessToken: hours
+        IdToken: hours
+      ExplicitAuthFlows:
+        - ALLOW_USER_PASSWORD_AUTH
+        - ALLOW_USER_SRP_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+      PreventUserExistenceErrors: ENABLED
+      ReadAttributes:
+        - email
+        - email_verified
+        - custom:partner_company
+        - custom:role
+      WriteAttributes:
+        - email
+
+  # System Admin Group
+  AdminGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: !Ref AdminGroupName
+      Description: System administrators with full access
+      UserPoolId: !Ref UserPool
+      Precedence: 1
+
+  # Customer Service Group
+  CustomerServiceGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: C2M_Customer_Service
+      Description: Customer service representatives with cancel/delete job permissions
+      UserPoolId: !Ref UserPool
+      Precedence: 2
+
+  # Lambda Execution Role
+  UserManagementLambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${SystemName}-${Environment}-user-mgmt-role"
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: CognitoManagement
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - cognito-idp:AdminCreateUser
+                  - cognito-idp:AdminDeleteUser
+                  - cognito-idp:AdminGetUser
+                  - cognito-idp:AdminAddUserToGroup
+                  - cognito-idp:AdminRemoveUserFromGroup
+                  - cognito-idp:AdminListGroupsForUser
+                  - cognito-idp:ListUsers
+                  - cognito-idp:ListGroups
+                  - cognito-idp:CreateGroup
+                  - cognito-idp:GetGroup
+                  - cognito-idp:DeleteGroup
+                  - cognito-idp:AdminUpdateUserAttributes
+                  - cognito-idp:AdminSetUserPassword
+                  - cognito-idp:AdminResetUserPassword
+                  - cognito-idp:ListUsersInGroup
+                Resource:
+                  - !GetAtt UserPool.Arn
+                  - !Sub "${UserPool.Arn}/*"
+
+  # User Management API
+  UserManagementApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      Name: !Sub "${SystemName}-${Environment}-user-management"
+      StageName: !Ref Environment
+      Auth:
+        DefaultAuthorizer: CognitoAuthorizer
+        Authorizers:
+          CognitoAuthorizer:
+            UserPoolArn: !GetAtt UserPool.Arn
+      Cors:
+        AllowOrigin: "'*'"
+        AllowMethods: "'GET,POST,PUT,DELETE,OPTIONS'"
+        AllowHeaders: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token'"
+
+  # Create Partner Function
+  CreatePartnerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${SystemName}-${Environment}-create-partner"
+      CodeUri: ./
+      Handler: create_partner.handler
+      Role: !GetAtt UserManagementLambdaRole.Arn
+      Events:
+        CreatePartner:
+          Type: Api
+          Properties:
+            RestApiId: !Ref UserManagementApi
+            Path: /partners
+            Method: POST
+
+  # List Partners Function
+  ListPartnersFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${SystemName}-${Environment}-list-partners"
+      CodeUri: ./
+      Handler: list_partners.handler
+      Role: !GetAtt UserManagementLambdaRole.Arn
+      Events:
+        ListPartners:
+          Type: Api
+          Properties:
+            RestApiId: !Ref UserManagementApi
+            Path: /partners
+            Method: GET
+
+  # Create User Function
+  CreateUserFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${SystemName}-${Environment}-create-user"
+      CodeUri: ./
+      Handler: create_user.handler
+      Role: !GetAtt UserManagementLambdaRole.Arn
+      Events:
+        CreateUser:
+          Type: Api
+          Properties:
+            RestApiId: !Ref UserManagementApi
+            Path: /users
+            Method: POST
+
+  # List Users Function
+  ListUsersFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${SystemName}-${Environment}-list-users"
+      CodeUri: ./
+      Handler: list_users.handler
+      Role: !GetAtt UserManagementLambdaRole.Arn
+      Events:
+        ListUsers:
+          Type: Api
+          Properties:
+            RestApiId: !Ref UserManagementApi
+            Path: /users
+            Method: GET
+
+  # Update User Function
+  UpdateUserFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${SystemName}-${Environment}-update-user"
+      CodeUri: ./
+      Handler: update_user.handler
+      Role: !GetAtt UserManagementLambdaRole.Arn
+      Events:
+        UpdateUser:
+          Type: Api
+          Properties:
+            RestApiId: !Ref UserManagementApi
+            Path: /users/{username}
+            Method: PUT
+
+  # Delete User Function
+  DeleteUserFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${SystemName}-${Environment}-delete-user"
+      CodeUri: ./
+      Handler: delete_user.handler
+      Role: !GetAtt UserManagementLambdaRole.Arn
+      Events:
+        DeleteUser:
+          Type: Api
+          Properties:
+            RestApiId: !Ref UserManagementApi
+            Path: /users/{username}
+            Method: DELETE
+
+  # Custom Resource for Initial Setup
+  InitialSetupFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${SystemName}-${Environment}-initial-setup"
+      CodeUri: ./
+      Handler: initial_setup.handler
+      Role: !GetAtt UserManagementLambdaRole.Arn
+      Timeout: 60
+
+  # Custom Resource to create initial groups
+  InitialSetup:
+    Type: Custom::InitialSetup
+    Properties:
+      ServiceToken: !GetAtt InitialSetupFunction.Arn
+      UserPoolId: !Ref UserPool
+      AdminGroupName: !Ref AdminGroupName
+      InitialPartners: !Ref InitialPartners
+
+Outputs:
+  UserPoolId:
+    Description: ID of the Cognito User Pool
+    Value: !Ref UserPool
+    Export:
+      Name: !Sub "${SystemName}-${Environment}-UserPoolId"
+      
+  UserPoolClientId:
+    Description: ID of the Cognito User Pool Client
+    Value: !Ref UserPoolClient
+    Export:
+      Name: !Sub "${SystemName}-${Environment}-UserPoolClientId"
+      
+  UserPoolArn:
+    Description: ARN of the Cognito User Pool
+    Value: !GetAtt UserPool.Arn
+    Export:
+      Name: !Sub "${SystemName}-${Environment}-UserPoolArn"
+      
+  UserManagementApiUrl:
+    Description: URL of the User Management API
+    Value: !Sub "https://${UserManagementApi}.execute-api.${AWS::Region}.amazonaws.com/${Environment}"
+    Export:
+      Name: !Sub "${SystemName}-${Environment}-UserManagementApiUrl"
+      
+  AdminGroupName:
+    Description: Name of the admin group
+    Value: !Ref AdminGroupName
+    Export:
+      Name: !Sub "${SystemName}-${Environment}-AdminGroupName"
